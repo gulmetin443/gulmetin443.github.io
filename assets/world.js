@@ -25,6 +25,10 @@ const SMALL = Math.min(innerWidth, innerHeight) < 700;
 const canvas = document.getElementById('gl');
 const zoneEl = document.getElementById('zone');
 const STOPS = document.querySelectorAll('.panel').length;      // 0 intro, 1..6 work, 7 contact
+// The film: frames rendered in Blender Cycles along this page's own camera path (blender/film). Phones get the 1024 px set.
+// ?nofilm shows the all-real-time version.
+const FILM_SET = Math.min(innerWidth, innerHeight) < 700 || innerWidth < 900 ? 'm' : 'd';
+const filmP = new URLSearchParams(location.search).has('nofilm') ? Promise.resolve(null) : fetch('assets/film.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -50,7 +54,7 @@ const ART = {
 };
 
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
 if (renderer) boot().catch((e) => { console.warn('world failed', e); doc.classList.add('no-gl'); }); else doc.classList.add('no-gl');
 
 function loadImage(url) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; }); }
@@ -406,6 +410,64 @@ async function boot() {
   }
   addEventListener('resize', measure); measure();
 
+  // ---------------------------------------------------------------- the film: Cycles frames scrubbed by the scroll bar
+  // Stop i sits on frame n*i; between stops the frames play the camera move. The picture comes from the frames; WebGL draws
+  // only what moves or answers the visitor (spindrift, signal paths, the trail data, the last stop's shapes, the display in
+  // the lens), through the camera Blender used for the frame on screen. Terrain, summit and goggle stay as depth only, so
+  // those overlays still pass behind them.
+  const FILM = await (async (cam) => {
+    const cv = document.getElementById('film');
+    if (!cam || !cam.frames || !cv) return null;
+    const n = cam.frames.length, dir = 'frames/' + FILM_SET + '/', imgs = new Array(n).fill(null), cx = cv.getContext('2d');
+    const FW = 1920, FH = 1080, tanH = (d) => Math.tan(THREE.MathUtils.degToRad(d) / 2);
+    const P = { x: FW / 2 - cam.shift[0] * FH, y: FH / 2 + cam.shift[1] * FH };          // where the optical axis meets the frame (Blender's shift is in frame heights)
+    const load = (k) => new Promise((res) => { const im = new Image(); im.decoding = 'async';
+      im.onload = () => { imgs[k] = im; res(true); }; im.onerror = () => res(false); im.src = dir + 'f' + String(k).padStart(3, '0') + '.webp'; });
+    const order = [], seen = new Set(), add = (k) => { if (k >= 0 && k < n && !seen.has(k)) { seen.add(k); order.push(k); } };
+    for (let k = 0; k < n; k += cam.n) add(k);                                            // every stop first, then halve the gaps
+    for (let step = cam.n / 2; step >= 1; step = Math.floor(step / 2)) { for (let k = step; k < n; k += step) add(k); if (step === 1) break; }
+    const first = await Promise.race([load(0), new Promise((r) => setTimeout(() => r(false), 15000))]);
+    if (!first) return null;
+    { const q = order.filter((k) => k !== 0); const run = async () => { while (q.length) await load(q.shift()); }; Promise.all([run(), run(), run(), run()]); }
+    const hud = cam.hud || { x: 0.44, y: 0.27, w: 0.5 };
+    let shown = -1, lay = null;
+    addEventListener('resize', () => { lay = null; });
+    function layout() {
+      const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+      // wide screens: the frame fills the screen exactly as rendered. Narrow screens: the frame fills only the band above
+      // the text (the page darkens everything below it anyway), so the whole subject fits the zone instead of a close-up
+      const band = W < 900 ? Math.min(H, zone.cy + zone.h / 2 + 70) : H;
+      const s = Math.max(W / FW, band / FH);
+      const ox = clamp(zone.cx - s * P.x, W - s * FW, 0), oy = clamp(zone.cy - s * P.y, band - s * FH, 0);
+      lay = { s, ox, oy, px: ox + s * P.x, py: oy + s * P.y, bot: band < H ? oy + s * FH : 0 }; shown = -1;
+    }
+    const nearest = (k) => { if (imgs[k]) return k; for (let d = 1; d < n; d++) { if (k - d >= 0 && imgs[k - d]) return k - d; if (k + d < n && imgs[k + d]) return k + d; } return 0; };
+    return { n, apply(p, lens, time) {
+      if (!lay) layout();
+      const k = nearest(clamp(Math.round(p * cam.n), 0, n - 1)), fr = cam.frames[k], L = lay, hudOn = lens > 0.01;
+      if (k !== shown || hudOn) { shown = k;
+        if (L.bot) { cx.fillStyle = '#080b12'; cx.fillRect(0, 0, W, H); }
+        cx.drawImage(imgs[k], L.ox, L.oy, L.s * FW, L.s * FH);
+        if (L.bot) { const g = cx.createLinearGradient(0, L.bot - 90, 0, L.bot); g.addColorStop(0, 'rgba(8,11,18,0)'); g.addColorStop(1, 'rgba(8,11,18,1)'); cx.fillStyle = g; cx.fillRect(0, L.bot - 90, W, 91); }
+        if (hudOn) { const j = Math.floor(time / 3.6) % hudFrames.length, im = hudFrames[j], ph = (time / 3.6) % 1, a = lens * smooth(ph / 0.08) * smooth((1 - ph) / 0.08);
+          if (im.complete && im.naturalWidth && a > 0.01) { const w = hud.w * FW * L.s, h = (w * im.naturalHeight) / im.naturalWidth;
+            cx.globalAlpha = a; cx.globalCompositeOperation = 'screen'; cx.drawImage(im, L.ox + hud.x * FW * L.s, L.oy + hud.y * FH * L.s, w, h);
+            cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; } } }
+      camera.position.fromArray(fr.p); camera.quaternion.fromArray(fr.q);
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan((tanH(fr.fov) * H) / (FH * L.s)));
+      camera.setViewOffset(W, H, W / 2 - L.px, H / 2 - L.py, W, H);
+      return k;
+    } };
+  })(await filmP);
+  if (FILM) {
+    sky.visible = false; terrMat.colorWrite = false; ledgeMat.colorWrite = false; sun.castShadow = false;
+    for (const n in parts) parts[n].material.colorWrite = false;
+    phone.traverse((o) => { if (o.material) o.material.colorWrite = false; });
+    renderer.setClearColor(0x000000, 0); doc.classList.add('film');
+    for (const h of document.querySelectorAll('.hint')) if (/Drag the goggle/.test(h.textContent)) h.textContent = 'Scroll to move through the build.';
+  }
+
   // ---------------------------------------------------------------- callouts: small labels tied to parts, kept inside the zone
   const tagHost = document.getElementById('tags'), capEl = document.getElementById('cap');
   const TAGS = [
@@ -472,6 +534,7 @@ async function boot() {
     const pT = dbg && dbg.p != null ? dbg.p : clamp(scrollY / Math.max(1, innerHeight), 0, STOPS - 1);
     pS = REDUCED || dbg ? pT : lerp(pS, pT, 1 - Math.exp(-dt * 6));
     vel = lerp(vel, Math.abs(pS - lastP) / Math.max(dt, 0.001), 0.2); lastP = pS;
+    if (FILM) { drag.yaw = 0; drag.pitch = 0; }               // the film is fixed: the goggle must sit where Blender rendered it
     if (!drag.on) { drag.idle += dt; if (drag.idle > 1.5) { const r = 1 - Math.exp(-dt * 2); drag.yaw = lerp(drag.yaw, 0, r); drag.pitch = lerp(drag.pitch, 0, r); } }
     const mx = REDUCED ? 0 : ptr.x, my = REDUCED ? 0 : ptr.y;
 
@@ -510,12 +573,12 @@ async function boot() {
     { const k = st.dusk > 0.5 ? 1 : 0; if (k !== envAt && envs[k]) { envAt = k; scene.environment = envs[k]; } }
     if (ready) {
       const age = (now - bornAt) / 1000;
-      for (const n in parts) { const b = base[n], o = parts[n], t = REDUCED ? 1 : clamp((age - 0.15 - b.order * 0.016) / 1.5), born = 1 - Math.pow(1 - t, 3);
+      for (const n in parts) { const b = base[n], o = parts[n], t = REDUCED || FILM ? 1 : clamp((age - 0.15 - b.order * 0.016) / 1.5), born = 1 - Math.pow(1 - t, 3);
         o.position.copy(b.pos).addScaledVector(b.dir, b.mm * st.pod).addScaledVector(b.all, st.all).addScaledVector(b.dir, 0.12 * (1 - born));
       }
       goggle.visible = st.lens < 0.5; ledge.visible = st.lens < 0.5;
-      goggle.rotation.y = st.gy + (inHero && !st.lens ? drag.yaw : 0) + (REDUCED ? 0 : Math.sin(time * 0.3) * 0.02) + (st.all > 0.01 && !REDUCED ? Math.sin(time * 0.22) * 0.18 * st.all : 0);
-      goggle.position.y = restY + st.up + (st.up > 0.01 && !REDUCED ? Math.sin(time * 0.6) * 0.03 * st.up : 0);
+      goggle.rotation.y = st.gy + (inHero && !st.lens ? drag.yaw : 0) + (REDUCED || FILM ? 0 : Math.sin(time * 0.3) * 0.02) + (st.all > 0.01 && !REDUCED && !FILM ? Math.sin(time * 0.22) * 0.18 * st.all : 0);
+      goggle.position.y = restY + st.up + (st.up > 0.01 && !REDUCED && !FILM ? Math.sin(time * 0.6) * 0.03 * st.up : 0);
       const sg2 = st.sig; signal.lines.visible = sg2 > 0.01; signal.mat.opacity = sg2 * 0.95; signal.mat.dashOffset = -time * 0.22; signal.nodes.forEach((s) => { s.material.opacity = sg2; });
     }
     // through the lens: firmware frames, changed every few seconds
@@ -538,9 +601,10 @@ async function boot() {
     snowMat.uniforms.uTime.value = REDUCED ? 0 : time; snowMat.uniforms.uCentre.value.copy(inHero ? hero : camera.position); snowMat.uniforms.uAlpha.value = inHero ? 1 : 0.9 * riding;
     fx.uniforms.uWhite.value = dbg && dbg.white != null ? dbg.white : white; fx.uniforms.uCA.value = 0.0009 + Math.min(vel, 3) * 0.0016; fx.uniforms.uTime.value = time;
     fx.uniforms.uScrim.value.y = lerp(0.22, 0.0, st.lens);           // the page's own veil does most of the work
+    if (FILM) FILM.apply(pS, st.lens, time);
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     { const near = Math.round(pS), amt = (1 - Math.abs(pS - near) / 0.34) * (1 - riding); layoutTags(near, clamp(amt * 3)); }
-    composer.render();
+    if (FILM) renderer.render(scene, camera); else composer.render();
   }
   captureEnv(); envAt = 0;
   ready = true; bornAt = performance.now();

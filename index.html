@@ -43,7 +43,8 @@ a{color:inherit}h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0}ul,ol{list-styl
 /* the world */
 #stage{position:fixed;inset:0;z-index:0;background:var(--fog) url(assets/poster.jpg) 50% 50%/cover no-repeat}
 html.gl-ready #stage{background-image:none}
-#gl{width:100%;height:100%;display:block;touch-action:pan-y pinch-zoom;cursor:grab}
+#gl{position:relative;z-index:1;width:100%;height:100%;display:block;touch-action:pan-y pinch-zoom;cursor:grab}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}html.film #gl{cursor:default}
 html.dragging #gl{cursor:grabbing}
 #zone{position:fixed;z-index:1;pointer-events:none;left:47%;right:5%;top:calc(var(--top) + 3vh);bottom:calc(var(--bot) + 3vh)}
 @media (max-width:899px){#zone{left:5%;right:5%;top:calc(var(--top) + 4px);bottom:auto;height:var(--zh)}}
@@ -55,7 +56,7 @@ html.gl-ready #loader,html.no-gl #loader{opacity:0;visibility:hidden}
 #loadBox{display:grid;gap:10px;justify-items:center;color:#e8ecf4;font:500 14px/1 var(--body);text-shadow:0 1px 14px rgba(0,0,0,.5)}
 #ldots{width:300px;height:150px}
 </style>
-<div id="stage" aria-hidden="true"><canvas id="gl"></canvas></div>
+<div id="stage" aria-hidden="true"><canvas id="film"></canvas><canvas id="gl"></canvas></div>
 <div id="zone" aria-hidden="true"></div>
 <div id="veil" aria-hidden="true"></div>
 <div id="tags" aria-hidden="true"></div>
