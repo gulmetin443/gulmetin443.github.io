@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metin Gul, mechanical engineer</title>
+<meta name="description" content="Mechanical engineer in Austin working on wind turbine reliability at RWE Clean Energy. Portfolio: argoggle, snow goggles with a see-through display, from hardware and firmware to the phone app.">
+<meta name="author" content="Metin Gul">
+<meta name="theme-color" content="#1c2233">
+<link rel="canonical" href="https://gulmetin443.github.io/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gulmetin443.github.io/">
+<meta property="og:title" content="Metin Gul, mechanical engineer">
+<meta property="og:description" content="Wind turbine reliability at RWE Clean Energy, and argoggle: snow goggles with a see-through display, built end to end.">
+<meta property="og:image" content="https://gulmetin443.github.io/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an engineer's field notebook laid over a mountain; plain sentences, numbers with their units and their source.
+   IDEA: the goggle on a summit above the Loveland ski area at first light; scroll moves the camera through eight shots of it.
+   PICTURE: the 3D place fills the screen; the subject is framed into its own zone so text and model never share space.
+   COLOUR and TYPE: dawn snow and slate, one ember accent; Archivo condensed for headings, IBM Plex Mono for figures and labels, Inter for reading.
+   LAYOUT: one text panel per stop on the left, each built differently for what it has to show; detail sheets slide over the right side. */
+:root{color-scheme:dark;--fog:#1c2233;--line:rgba(214,219,230,.2);--text:#e9ecf2;--soft:#c3c8d4;--mute:#99a0ae;--ember:#ff5a1f;--ice:#a9dcff;--sheet:rgba(18,20,26,.9);
+  --head:"Archivo","Arial Narrow","Segoe UI",Helvetica,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--body:"Inter","Segoe UI",Helvetica,Arial,sans-serif;--gut:clamp(18px,4vw,56px);--top:60px;--bot:52px;--zh:36vh}
+@media (max-height:700px){:root{--zh:28vh;--top:52px;--bot:44px}}
+*{box-sizing:border-box}html{background:var(--fog)}
+body{margin:0;background:var(--fog);color:var(--text);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0}ul,ol{list-style:none}img{max-width:100%;display:block}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+.m{font:500 12px/1.5 var(--mono);letter-spacing:.01em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+/* the world */
+#stage{position:fixed;inset:0;z-index:0;background:var(--fog) url(assets/poster.jpg) 50% 50%/cover no-repeat}
+html.gl-ready #stage{background-image:none}
+#gl{width:100%;height:100%;display:block;touch-action:pan-y pinch-zoom;cursor:grab}
+html.dragging #gl{cursor:grabbing}
+#zone{position:fixed;z-index:1;pointer-events:none;left:47%;right:5%;top:calc(var(--top) + 3vh);bottom:calc(var(--bot) + 3vh)}
+@media (max-width:899px){#zone{left:5%;right:5%;top:calc(var(--top) + 4px);bottom:auto;height:var(--zh)}}
+#track{position:relative;z-index:0;pointer-events:none}
+#track div{height:100vh;height:100svh;scroll-snap-align:start}
+html.js{scroll-snap-type:y proximity}
+#loader{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--fog) url(assets/poster.jpg) 50% 50%/cover no-repeat;transition:opacity .9s ease,visibility .9s}
+html.gl-ready #loader,html.no-gl #loader{opacity:0;visibility:hidden}
+#loadBox{display:grid;gap:10px;justify-items:center;color:#e8ecf4;font:500 14px/1 var(--body);text-shadow:0 1px 14px rgba(0,0,0,.5)}
+#ldots{width:300px;height:150px}
+</style>
+<div id="stage" aria-hidden="true"><canvas id="gl"></canvas></div>
+<div id="zone" aria-hidden="true"></div>
+<div id="veil" aria-hidden="true"></div>
+<div id="tags" aria-hidden="true"></div>
+<div id="cap" class="m" aria-hidden="true"></div>
+<div id="loader" aria-hidden="true"><div id="loadBox"><canvas id="ldots"></canvas><span>Loveland, Colorado</span></div></div>
+<script>
+// Loader: snow gathering into the goggle, the same idea the last stop ends on. Stops once the 3D world is up.
+(function () {
+  var doc = document.documentElement, c = document.getElementById('ldots'), x = c.getContext('2d'), W = 300, H = 150, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = W * dpr; c.height = H * dpr; x.scale(dpr, dpr);
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches, A = 88, B = 42, cx = W / 2, cy = H / 2 - 4, P = [];
+  function se(t, s) { var co = Math.cos(t), si = Math.sin(t); return [cx + Math.sign(co) * Math.pow(Math.abs(co), 2 / 3.2) * A * s, cy + Math.sign(si) * Math.pow(Math.abs(si), 2 / 3.2) * B * s]; }
+  for (var i = 0; i < 520; i++) {
+    var r = Math.random(), q;
+    if (r < 0.6) q = se(Math.random() * 6.2832, 1 + (Math.random() - 0.5) * 0.05);
+    else if (r < 0.72) q = se(Math.random() * 6.2832, 0.88);
+    else if (r < 0.88) { var sd = Math.random() < 0.5 ? -1 : 1; q = [cx + sd * (A + 3 + Math.random() * 44), cy + (Math.random() - 0.5) * 14]; }
+    else q = se(Math.random() * 6.2832, Math.sqrt(Math.random()) * 0.8);
+    if (q[1] > cy + B * 0.45 && Math.abs(q[0] - cx) < A * 0.27) { var a = Math.PI + Math.random() * Math.PI; q = [cx + Math.cos(a) * A * 0.26, cy + B + Math.sin(a) * B * 0.5]; }
+    P.push({ x: Math.random() * W, y: Math.random() * H, tx: q[0], ty: q[1], d: Math.random() * 0.7, s: Math.random() });
+  }
+  var t0 = performance.now(), doneAt = 0;
+  function frame(now) {
+    var t = (now - t0) / 1000; x.clearRect(0, 0, W, H); x.fillStyle = '#fff';
+    for (var i = 0; i < P.length; i++) { var p = P[i], k = still ? 1 : Math.min(1, Math.max(0, (t - p.d) / 1.7)); k = k * k * (3 - 2 * k);
+      var w = still ? 0 : Math.sin(t * 1.3 + p.s * 9) * 0.6; x.globalAlpha = 0.35 + 0.55 * p.s; x.fillRect(p.x + (p.tx - p.x) * k + w, p.y + (p.ty - p.y) * k + w * 0.5, 1.5, 1.5); }
+    if (still) return;
+    if (!doneAt && (doc.classList.contains('gl-ready') || doc.classList.contains('no-gl'))) doneAt = now;
+    if (!doneAt || now - doneAt < 1200) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
+<style>
+/* fixed lettering at the top and bottom of the screen */
+.hud{position:fixed;z-index:6;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 var(--gut);color:#fff}
+.hud.top{top:0;height:var(--top)}.hud.bot{bottom:0;height:var(--bot)}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 17px/1 var(--head);font-stretch:80%;letter-spacing:.01em;white-space:nowrap}
+.mark i{width:9px;height:9px;background:var(--ember);display:block}
+.hud nav{display:flex;gap:clamp(14px,2vw,28px);align-items:center}
+.hud nav a,.hud button{background:none;border:0;padding:10px 0;cursor:pointer;text-decoration:none;opacity:.85;white-space:nowrap}
+.hud nav a:hover,.hud button:hover{opacity:1}
+.ticks{display:flex;gap:5px;align-items:center}
+.ticks a{width:22px;height:22px;display:grid;place-items:center}
+.ticks a::before{content:"";width:100%;height:2px;background:currentColor;opacity:.35}
+.ticks a.on::before{height:4px;opacity:1;background:var(--ember)}
+#count,.geo{white-space:nowrap;min-width:9rem}.geo{text-align:right}
+@media (max-width:620px){.hud .geo{display:none}#count{min-width:0}.ticks a{width:14px}}
+#veil{position:fixed;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(6,9,16,.64) 0%,rgba(6,9,16,.44) 26%,rgba(6,9,16,.12) 46%,rgba(6,9,16,0) 58%),linear-gradient(180deg,rgba(6,9,16,.35) 0%,rgba(6,9,16,0) 14%,rgba(6,9,16,0) 86%,rgba(6,9,16,.35) 100%)}
+@media (max-width:899px){#veil{background:linear-gradient(180deg,rgba(6,9,16,.4) 0%,rgba(6,9,16,0) 12%,rgba(6,9,16,0) calc(var(--top) + var(--zh) - 40px),rgba(6,9,16,.72) calc(var(--top) + var(--zh) + 30px),rgba(6,9,16,.88) 100%)}}
+/* labels tied to parts of the model: a short leader line points at the part */
+#tags{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;font:500 11.5px/1.3 var(--mono);white-space:nowrap;color:#fff;padding:3px 7px;background:rgba(12,14,20,.7);opacity:0;transition:opacity .3s;will-change:transform}
+.tag::before{content:"";position:absolute;top:50%;right:100%;width:12px;height:1px;background:var(--ice)}
+.tag.l::before{right:auto;left:100%}
+.tag.key::before{background:var(--ember)}.tag.key{color:#ffd7c6}.tag.on{opacity:1}
+#cap{position:fixed;z-index:4;pointer-events:none;right:var(--gut);bottom:calc(var(--bot) + 10px);max-width:min(46vw,34rem);text-align:right;color:rgba(255,255,255,.86);text-shadow:0 1px 8px rgba(0,0,0,.6);display:none}
+#cap.on{display:block}html:not(.gl-ready) #cap{display:none}
+@media (max-width:899px){#cap{left:var(--gut);right:var(--gut);max-width:none;text-align:left;top:calc(var(--top) + var(--zh) - 14px);bottom:auto;font-size:11px;line-height:1.35}}
+</style>
+<header class="hud top m">
+  <a class="mark" href="#s0"><i></i>Metin Gul</a>
+  <nav aria-label="Site"><a href="#s1">Work</a><button type="button" data-open="contact">Contact</button><button type="button" id="sound" aria-pressed="false">Sound off</button></nav>
+</header>
+<footer class="hud bot m">
+  <span id="count">Start</span>
+  <nav class="ticks" id="ticks" aria-label="Stops"></nav>
+  <span class="geo">Loveland Basin, Colorado</span>
+</footer>
+
+<style>
+/* one text panel per stop; each stop shows its evidence in its own form */
+.panel{position:fixed;z-index:5;left:var(--gut);width:min(31rem,39vw);top:50%;transform:translateY(-50%);display:grid;gap:18px;visibility:hidden;pointer-events:none;max-height:calc(100vh - var(--top) - var(--bot) - 16px);overflow:auto;scrollbar-width:none;text-shadow:0 1px 2px rgba(0,0,0,.2),0 2px 26px rgba(4,6,12,.34)}
+.panel::-webkit-scrollbar{display:none}
+.panel.on{visibility:visible;pointer-events:auto}
+.panel h1,.panel h2{font:650 clamp(2.2rem,3.5vw,3.25rem)/1.02 var(--head);font-stretch:72%;letter-spacing:-.005em;color:#fff;text-wrap:balance}
+.panel h1{font-size:clamp(3.4rem,6.2vw,5.8rem);line-height:.95;font-stretch:68%}
+.panel p{color:rgba(244,246,252,.92);font-size:1.03rem;line-height:1.6;max-width:42ch}
+.panel p.lede{font-size:1.14rem;color:#fff}
+.panel p.m{font:500 12.5px/1.55 var(--mono)}.panel .hint{color:rgba(225,230,242,.78)}
+.kv{display:grid;border-top:1px solid rgba(255,255,255,.22)}
+.kv div{display:grid;grid-template-columns:minmax(0,8.6rem) minmax(0,1fr);gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.22);align-items:baseline}
+.kv dt{font:500 1.2rem/1.1 var(--mono);color:#fff;white-space:nowrap}
+.kv dd{font-size:13.5px;line-height:1.45;color:rgba(225,230,242,.78)}
+.kv dd small{display:block;font:500 11.5px/1.5 var(--mono);color:var(--ice)}
+.fig{display:grid;gap:6px;border-top:1px solid rgba(255,255,255,.22);padding-top:14px}
+.fig b{font:500 clamp(2.4rem,4vw,3.4rem)/1 var(--mono);color:#fff;letter-spacing:-.02em;white-space:nowrap}
+.fig span{font-size:14px;line-height:1.5;color:rgba(225,230,242,.82);max-width:38ch}
+.flow{width:100%;max-width:400px;height:auto;display:block}
+.flow text{font:500 11.5px var(--mono);fill:rgba(240,243,250,.88)}
+.flow .k{fill:#fff}
+.mini{border-collapse:collapse;width:100%;font-size:13.5px}
+.mini th,.mini td{text-align:left;padding:7px 0;border-top:1px solid rgba(255,255,255,.22);vertical-align:baseline}
+.mini th{font-weight:500;color:#fff;padding-right:14px;width:46%}
+.mini td{color:rgba(225,230,242,.8)}
+.bars{display:grid;gap:8px;border-top:1px solid rgba(255,255,255,.22);padding-top:12px}
+.bar{display:grid;grid-template-columns:minmax(0,9.6rem) minmax(0,1fr) 5.8rem;gap:10px;align-items:center;font-size:13px;color:rgba(225,230,242,.82)}
+.bar i{display:block;height:6px;width:var(--w);background:rgba(255,255,255,.4)}
+.bar.far i{background:linear-gradient(90deg,rgba(255,255,255,.4) 70%,rgba(255,255,255,0))}
+.bar.me{color:#fff;font-weight:500}.bar.me i{background:var(--ember)}
+.bar b{font:500 12.5px var(--mono);white-space:nowrap;text-align:right}
+.direct{display:grid;gap:4px;font:500 1.05rem/1.4 var(--mono)}
+.direct a{text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35);justify-self:start}
+.direct a:hover{border-color:var(--ember)}
+.btn{justify-self:start;border:1px solid rgba(255,255,255,.6);border-radius:3px;background:rgba(12,14,20,.35);color:#fff;padding:12px 18px;cursor:pointer;font:500 13.5px/1 var(--body);text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.btn:hover{background:#fff;color:#0d1018;border-color:#fff}
+.links{display:grid;border-top:1px solid rgba(255,255,255,.22)}
+.links button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.22);padding:10px 0 9px;cursor:pointer;font:600 clamp(1.7rem,2.5vw,2.2rem)/1.05 var(--head);font-stretch:72%;color:rgba(255,255,255,.72);transition:color .2s}
+.links button::after{content:"";display:inline-block;width:0;height:3px;margin-left:12px;vertical-align:middle;background:var(--ember);transition:width .3s}
+.links button:hover,.links button:focus-visible,.links button.on{color:#fff}
+.links button.on::after{width:28px}
+@media (max-width:899px){
+  .panel{left:var(--gut);right:var(--gut);width:auto;top:calc(var(--top) + var(--zh) + 22px);bottom:auto;transform:none;max-height:calc(100vh - var(--top) - var(--zh) - 22px - var(--bot) - 6px);max-height:calc(100svh - var(--top) - var(--zh) - 22px - var(--bot) - 6px);align-content:start;gap:12px}
+  .panel h1{font-size:3rem}.panel h2{font-size:2.2rem}.panel p{font-size:.96rem;line-height:1.5}.panel p.lede{font-size:1rem}
+  .kv div{grid-template-columns:minmax(0,7.4rem) minmax(0,1fr);padding:6px 0}.kv dt{font-size:1.05rem}.kv dd{font-size:12.5px}
+  .bar{grid-template-columns:minmax(0,7.6rem) minmax(0,1fr) 5.2rem;font-size:12px}.btn{padding:11px 16px}
+  .mini{font-size:12.5px}.mini th,.mini td{padding:5px 0}.mini th{width:44%;padding-right:10px}.bars{gap:6px;padding-top:8px}.fig b{font-size:2.2rem}
+}
+</style>
+<main>
+<section class="panel" data-stop="0" data-title="Start" id="p0">
+  <h1>Metin Gul</h1>
+  <p class="lede">Mechanical engineer in Austin, Texas. At RWE Clean Energy I work on the reliability of more than 3,000 wind turbines at 35+ sites.</p>
+  <p>On my own time I build hardware. argoggle is a pair of snow goggles with a see-through display that shows the route, the mountain and where your friends are. I designed the hardware, wired the electronics and wrote the firmware and the phone app.</p>
+  <p class="m hint">Drag the goggle to turn it. Scroll to move through the build.</p>
+</section>
+
+<section class="panel" data-stop="1" data-title="Hardware">
+  <h2>Electronics pod</h2>
+  <p>One custom board, a curved battery in its own crush-ribbed shell and a five-button rocker sized for gloves, all riding on the strap.</p>
+  <dl class="kv">
+    <div><dt>58 × 36 mm</dt><dd>One board for compute and radios<small>Design size</small></dd></div>
+    <div><dt>291 g</dt><dd>Whole goggle, 166 g of it on the face<small>Design estimate</small></dd></div>
+    <div><dt>4 radios</dt><dd>GPS, two LoRa and Bluetooth</dd></div>
+  </dl>
+  <button type="button" class="btn" data-open="hardware">Hardware details</button>
+</section>
+
+<section class="panel" data-stop="2" data-title="Display">
+  <h2>What the rider sees</h2>
+  <p>A band of light in front of the right eye, drawn by firmware I wrote. While you ride it strips down to speed and one cue.</p>
+  <p class="fig"><b>1920 × 400</b><span>pixels on a Sony micro-OLED, redrawn 28 times a second by a Raspberry Pi Zero 2W. Tests render 134 screen states off the device, and none fail.</span></p>
+  <button type="button" class="btn" data-open="display">Display details</button>
+</section>
+
+<section class="panel" data-stop="3" data-title="Firmware">
+  <h2>One state, seven apps</h2>
+  <p>Python on a Raspberry Pi Zero 2W. Every sensor writes into one state object and every screen reads only that object, so a dead sensor shows two dashes instead of taking the display down.</p>
+  <svg class="flow" viewBox="0 0 400 128" role="img" aria-label="GPS, the inertial sensor and compass, LoRa, Bluetooth and the buttons all feed one state object, which seven apps read to draw the display.">
+    <g stroke="rgba(255,255,255,.55)" fill="none" stroke-width="1">
+      <path d="M118 12 L150 64 M118 38 L150 64 M118 64 L150 64 M118 90 L150 64 M118 116 L150 64"/>
+      <path d="M244 64 H262 M256 60 L262 64 L256 68 M318 64 H334 M328 60 L334 64 L328 68"/>
+    </g>
+    <rect x="150" y="49" width="94" height="30" fill="rgba(255,90,31,.14)" stroke="#ff5a1f"/>
+    <text x="0" y="16">GPS</text><text x="0" y="42">IMU, compass</text><text x="0" y="68">LoRa</text><text x="0" y="94">Bluetooth</text><text x="0" y="120">Buttons</text>
+    <text class="k" x="197" y="68" text-anchor="middle">RiderState</text><text x="266" y="68">7 apps</text><text x="338" y="68">display</text>
+  </svg>
+  <p>4,027 automated checks in 72 suites pass. A cold start reaches a 3D GPS fix in 70 seconds, and 39 of 40 LoRa packets arrived over the air.</p>
+  <button type="button" class="btn" data-open="firmware">Firmware details</button>
+</section>
+
+<section class="panel" data-stop="4" data-title="Research">
+  <h2>Six studies, ten reviews</h2>
+  <p>Every major design choice started as a written study with numbers. On the map, one rider goes down Zip Basin Street with 5 m of simulated GPS noise, labelled two ways: by the nearest trail, and by the selector the study chose.</p>
+  <table class="mini"><tbody>
+    <tr><th>Radio range</th><td>69 dB of margin at 1 km, calculated</td></tr>
+    <tr><th>Compass near the radio</th><td>10 cm keep-out</td></tr>
+    <tr><th>Reading on sunlit snow</th><td>Contrast 1.67 behind a 15% lens</td></tr>
+    <tr><th>Radio protocol</th><td>9 riders, a 200 ms slot each</td></tr>
+    <tr><th>Trail picking</th><td>99.4% correct in simulation</td></tr>
+    <tr><th>Earlier products</th><td>13 reviewed</td></tr>
+  </tbody></table>
+  <button type="button" class="btn" data-open="research">Research details</button>
+</section>
+
+<section class="panel" data-stop="5" data-title="Cost">
+  <h2>Priced to the part</h2>
+  <p>The prototype has a line-item bill of materials that comes to $745. The labels on the model show what each part cost. Retail is capped at $600, set against what the market charges.</p>
+  <div class="bars" role="img" aria-label="Prices: Rekkie $399, Oakley Meta Vanguard $499, PROVUU XR about $558, argoggle ceiling $600, Ostloong Sirius $999 to $1,999.">
+    <div class="bar"><span>Rekkie 2026</span><i style="--w:39.9%"></i><b>$399</b></div>
+    <div class="bar"><span>Oakley Meta Vanguard</span><i style="--w:49.9%"></i><b>$499</b></div>
+    <div class="bar"><span>PROVUU XR</span><i style="--w:55.8%"></i><b>about $558</b></div>
+    <div class="bar me"><span>argoggle ceiling</span><i style="--w:60%"></i><b>$600</b></div>
+    <div class="bar far"><span>Ostloong Sirius</span><i style="--w:100%"></i><b>$999+</b></div>
+  </div>
+  <p class="m hint">Competitor prices as researched in May and June 2026. Unit cost modelled at $260 to $470 for 5,000 units.</p>
+  <button type="button" class="btn" data-open="cost">Cost details</button>
+</section>
+
+<section class="panel" data-stop="6" data-title="App">
+  <h2>Companion app</h2>
+  <p>React Native and Expo. It pairs over Bluetooth, sends offline trail maps to the goggle and plans tomorrow's line. The largest map sent so far had 340 trails.</p>
+  <p class="m hint">1,563 tests in 98 suites. 15 of 15 end-to-end flows pass.</p>
+  <button type="button" class="btn" data-open="app">App screens</button>
+</section>
+
+<section class="panel" data-stop="7" data-title="Contact" id="p7">
+  <h2>Get in touch</h2>
+  <p class="direct"><a href="mailto:gulmetin443@gmail.com">gulmetin443@gmail.com</a><a href="https://www.linkedin.com/in/metingul434/" target="_blank" rel="noopener">linkedin.com/in/metingul434</a></p>
+  <div class="links" id="links">
+    <button type="button" data-shape="mg" data-open="about">About</button>
+    <button type="button" data-shape="turbine" data-open="experience">Experience</button>
+    <button type="button" data-shape="chip" data-open="toolkit">Toolkit</button>
+    <button type="button" data-shape="ping" data-open="contact">Contact</button>
+  </div>
+</section>
+</main>
+
+<style>
+/* detail sheets: a frosted panel over the right side, the mountain stays visible on the left */
+#sheet{position:fixed;z-index:30;inset:0;display:grid;justify-items:end;background:rgba(6,8,12,.3);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+#sheet.on{opacity:1;visibility:visible}
+#sheet .in{width:min(900px,100%);height:100%;background:var(--sheet);-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);border-left:1px solid var(--line);overflow-y:auto;transform:translateX(40px);transition:transform .4s cubic-bezier(.2,.7,.2,1);overscroll-behavior:contain}
+#sheet.on .in{transform:none}
+#sheet .bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:14px var(--gut);background:#14161c;border-bottom:1px solid var(--line)}
+#sheet .bar span{font:600 18px/1 var(--head);font-stretch:80%}
+#sheet .bar button{background:none;border:1px solid var(--line);padding:10px 14px;cursor:pointer;border-radius:3px}
+#sheet .bar button:hover{border-color:var(--text)}
+#sheet article{display:none;padding:clamp(22px,4vw,44px) var(--gut) 70px;gap:clamp(22px,3.4vw,34px)}
+#sheet article.on{display:grid}
+html:not(.js) #sheet{position:static;opacity:1;visibility:visible;background:#15171c}html:not(.js) #sheet .in{transform:none;width:100%;height:auto}html:not(.js) #sheet article{display:grid}html:not(.js) #sheet .bar{display:none}html:not(.js) .panel{position:static;visibility:visible;transform:none;width:auto;padding:24px var(--gut);max-height:none}html:not(.js) #stage,html:not(.js) #loader,html:not(.js) #track{display:none}
+article>header{display:grid;gap:14px;max-width:44rem}
+article h2{font:650 clamp(2rem,3.6vw,3rem)/1.04 var(--head);font-stretch:74%;text-wrap:balance}
+article h3{font:600 1.35rem/1.15 var(--head);font-stretch:80%}
+article p{color:var(--soft);max-width:66ch}
+article a{text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35)}article a:hover{border-color:var(--ember)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats>div{padding:18px 16px 16px 0;display:grid;gap:8px;align-content:start;min-width:0}
+.stats>div+div{padding-left:16px;border-left:1px solid var(--line)}
+.stats b{font:500 clamp(1.5rem,2.6vw,2.1rem)/1 var(--mono);white-space:nowrap;letter-spacing:-.02em}
+.stats span{font-size:.9rem;line-height:1.4;color:var(--mute)}
+.stats small{display:block;font:500 11.5px/1.5 var(--mono);color:var(--ice)}
+.tablewrap{overflow-x:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+table.data{width:100%;border-collapse:collapse;font-size:.95rem;min-width:560px}
+table.data th{font:500 12px/1.5 var(--mono);color:var(--mute);text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}
+table.data td{padding:10px 14px 10px 0;border-top:1px solid var(--line);color:var(--soft);vertical-align:top}
+table.data tbody tr:first-child td{border-top:0}
+table.data td:first-child{color:var(--mute);font:500 12.5px/1.6 var(--mono);white-space:nowrap}
+table.data td.part{color:var(--text);font-weight:500}
+table.data tr.me td{color:var(--text);background:rgba(255,90,31,.1)}
+table.data .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.notes{display:grid;gap:12px;max-width:46rem}
+.notes li{color:var(--soft);line-height:1.55;padding-top:12px;border-top:1px solid var(--line)}
+.notes li b{color:var(--text);font-weight:600}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 22px;border-top:1px solid var(--line);padding-top:16px;font-size:.97rem;max-width:46rem}
+.facts dt{font:500 12.5px/1.9 var(--mono);color:var(--mute)}
+.facts dd{color:var(--soft)}
+.sys{display:grid;grid-template-columns:minmax(0,.9fr) 30px minmax(0,1.1fr) 30px minmax(0,1fr) 30px minmax(0,.9fr) 30px minmax(0,1.1fr);align-items:stretch}
+.sys>ul{display:grid;gap:9px;align-content:stretch;min-width:0}
+.sys h3{font:500 12px/1.4 var(--mono);color:var(--mute);min-height:2.9em}
+.node{border:1px solid var(--line);padding:10px 11px;display:grid;gap:2px;align-content:center;min-width:0}
+.node b{font:500 .9rem/1.25 var(--body);color:var(--text)}
+.node span{font-size:.8rem;line-height:1.35;color:var(--mute)}
+.node.key{border-color:var(--ember)}
+.sys>i{position:relative;display:block}
+.sys>i::before{content:"";position:absolute;left:4px;right:6px;top:50%;height:1px;background:var(--ember)}
+.sys>i::after{content:"";position:absolute;right:5px;top:50%;width:7px;height:7px;border-top:1px solid var(--ember);border-right:1px solid var(--ember);transform:translateY(-50%) rotate(45deg)}
+.studies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.studies>li{display:grid;gap:8px;align-content:start;min-width:0;padding:16px 0 20px;border-top:1px solid var(--line)}
+.studies .m{color:var(--mute);margin-top:-4px}
+.studies p{font-size:.95rem;line-height:1.5}
+.studies p.q{color:var(--mute);font-style:italic}
+.studies p.so{color:var(--text)}
+.studies p.so b{font:500 12px/1.6 var(--mono);color:var(--ember);margin-right:6px}
+.hudscroll{overflow-x:auto;padding:2px}
+.hudframe{position:relative;min-width:780px;aspect-ratio:1920/400;background:#000;border:1px solid var(--line);overflow:hidden}
+.hudframe .world{position:absolute;inset:0;opacity:0;transition:opacity .4s;background:linear-gradient(#1c2c44 0%,#3a5674 46%,#6b8299 62%,#8fa0ad 100%)}
+.hudframe .world svg{position:absolute;inset:0;width:100%;height:100%}
+.hudframe.see .world{opacity:1}
+.hudframe img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2}
+.hudframe.see img{mix-blend-mode:screen}
+.hudbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hudbar button{font:500 12.5px/1 var(--mono);color:var(--mute);background:none;border:1px solid var(--line);border-radius:3px;padding:12px 13px;cursor:pointer}
+.hudbar button:hover{color:var(--text);border-color:var(--text)}
+.hudbar button[aria-pressed="true"]{color:#14161b;background:var(--text);border-color:var(--text)}
+.hudbar .sp{flex:1}
+.phones{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 16px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.phone{flex:0 0 auto;width:min(200px,58vw);min-width:0;scroll-snap-align:start;display:grid;gap:10px;align-content:start}
+.phone .scr{border:1px solid rgba(230,233,240,.3);border-radius:24px;overflow:hidden;background:#000;padding:5px}
+.phone img{border-radius:19px;width:100%;height:auto}
+.phone figcaption{font-size:.88rem;color:var(--mute);line-height:1.4}.phone figcaption b{display:block;color:var(--text);font:500 12.5px/1.8 var(--mono)}
+.pager{display:flex;gap:8px;justify-content:flex-end}
+.pager button{width:44px;height:44px;background:none;border:1px solid var(--line);border-radius:3px;cursor:pointer;font:500 16px/1 var(--mono)}
+.pager button:hover{border-color:var(--text)}
+.jobs{display:grid;gap:0;max-width:50rem}
+.jobs>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;padding:18px 0 20px;border-top:1px solid var(--line)}
+.jobs h3{grid-column:1}
+.jobs .when{grid-column:2;grid-row:1;font:500 12.5px/1.9 var(--mono);color:var(--mute);white-space:nowrap}
+.jobs .org{grid-column:1/-1;color:var(--mute);font-size:.95rem}
+.jobs ul{grid-column:1/-1;display:grid;gap:7px;margin-top:8px}
+.jobs ul li{color:var(--soft);line-height:1.5;padding-left:14px;position:relative}
+.jobs ul li::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:1px;background:var(--mute)}
+.copy{margin-left:12px;font:500 12px/1 var(--mono);background:none;border:1px solid var(--line);border-radius:3px;padding:8px 10px;cursor:pointer;color:var(--soft)}
+.copy:hover{border-color:var(--text);color:var(--text)}
+.credit{font-size:.9rem;color:var(--mute)!important}
+@media (max-width:860px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats>div:nth-child(3){padding-left:0;border-left:0}.stats>div:nth-child(n+3){border-top:1px solid var(--line)}.studies{grid-template-columns:minmax(0,1fr)}
+  .sys{grid-template-columns:minmax(0,1fr)}.sys h3{min-height:0}.sys>i{height:28px}.sys>i::before{left:50%;right:auto;top:4px;bottom:8px;width:1px;height:auto}.sys>i::after{right:auto;left:50%;top:auto;bottom:7px;transform:translateX(-50%) rotate(135deg)}
+  .jobs>li{grid-template-columns:minmax(0,1fr)}.jobs .when{grid-column:1;grid-row:auto}.facts{grid-template-columns:minmax(0,1fr);gap:2px}.facts dd{margin-bottom:10px}}
+</style>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Details"><div class="in" id="sheetIn">
+  <div class="bar"><span id="sheetName">Details</span><button type="button" class="m" id="sheetClose">Close</button></div>
+
+  <article data-file="hardware" data-name="Hardware">
+    <header><h2>The electronics and battery ride on the strap</h2>
+    <p>A single 58 × 36 mm board sits behind a five-button rocker sized for gloves. The curved battery cell has its own rigid shell. In a fall onto the back of the head, the cover, the shell lid and six crush ribs take the load before the cell does.</p></header>
+    <div class="stats">
+      <div><b>291 g</b><span>whole goggle, with 166 g on the face<small>Design estimate</small></span></div>
+      <div><b>58 × 36</b><span>millimetre board carrying compute and radios</span></div>
+      <div><b>6</b><span>crush ribs between the cover and the cell</span></div>
+      <div><b>77,272</b><span>triangles in the 3D model, generated from code</span></div>
+    </div>
+    <div class="tablewrap"><table class="data">
+      <thead><tr><th>Where</th><th>Part</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>Frame</td><td class="part">Optical engine</td><td>Micro-OLED, collimator lens and beamsplitter over the right eye</td></tr>
+        <tr><td>Frame</td><td class="part">GPS antenna</td><td>Faces the sky at the brow, on its own ground plane</td></tr>
+        <tr><td>Frame</td><td class="part">Compass and inertial sensor</td><td>Rigid to the optics, away from current and radios</td></tr>
+        <tr><td>Temples</td><td class="part">LoRa antennas</td><td>915 MHz, flush with the frame, tilted 15 to 20 degrees forward</td></tr>
+        <tr><td>Temples</td><td class="part">One internal flex</td><td>Power, display link and antenna feeds through the strap sleeve</td></tr>
+        <tr><td>Pod</td><td class="part">Custom board</td><td>System-on-module and radios under shield cans</td></tr>
+        <tr><td>Pod</td><td class="part">Curved pouch cell</td><td>Follows the strap radius inside a rigid shell</td></tr>
+        <tr><td>Pod</td><td class="part">Charging</td><td>Magnetic pad for every day, USB-C under a flip cover</td></tr>
+      </tbody>
+    </table></div>
+    <dl class="facts">
+      <dt>Role</dt><dd>Product, electronics, firmware and app</dd>
+      <dt>Prototype</dt><dd>Raspberry Pi Zero 2W with GPS, inertial sensor, compass and LoRa radio live on the bench</dd>
+      <dt>Display</dt><dd>Sony 0.71-inch micro-OLED, 1920 × 1080, 3,000 nits</dd>
+      <dt>Second node</dt><dd>ESP32 friend beacon running a byte-exact port of the radio protocol</dd>
+    </dl>
+  </article>
+
+  <article data-file="display" data-name="Display">
+    <header><h2>What the rider sees</h2>
+    <p>Frames straight from the goggle firmware. The band is 1920 × 400 pixels in front of the right eye. Black is transparent on a see-through display, so the interface is drawn as light on black.</p></header>
+    <div class="hudscroll" tabindex="0" aria-label="Display frame"><div class="hudframe" id="hudFrame">
+      <div class="world" aria-hidden="true"><svg viewBox="0 0 1920 400" preserveAspectRatio="none"><polygon points="0,250 260,120 470,230 760,70 1040,240 1300,130 1560,250 1920,150 1920,400 0,400" fill="#51708f" opacity=".55"/><polygon points="0,320 340,210 640,300 980,190 1330,310 1640,230 1920,300 1920,400 0,400" fill="#9db0c0" opacity=".7"/><polygon points="0,370 500,300 1100,360 1920,310 1920,400 0,400" fill="#c9d3da"/></svg></div>
+      <img id="hudImg" src="hud/stopped.png" width="1920" height="400" alt="Goggle display: speed 11 mph, next waypoint Rainbow 147 m ahead, a compass strip with two friends, and a trail minimap.">
+    </div></div>
+    <div class="hudbar" id="hudBar" role="group" aria-label="Display state">
+      <button type="button" data-s="stopped" aria-pressed="true">Main screen</button>
+      <button type="button" data-s="moving" aria-pressed="false">Moving</button>
+      <button type="button" data-s="map" aria-pressed="false">Map</button>
+      <button type="button" data-s="friend-sos" aria-pressed="false">Friend SOS</button>
+      <button type="button" data-s="sos" aria-pressed="false">Own SOS</button>
+      <span class="sp"></span>
+      <button type="button" id="seeBtn" aria-pressed="false">See-through preview</button>
+    </div>
+    <p id="hudCap">Main screen: speed, the next waypoint, a compass strip with each friend's bearing and distance, and a trail minimap.</p>
+    <ul class="notes">
+      <li><b>A budget for the glass.</b> While moving, the display shows at most one navigation cue, one safety alert and speed. A layout test checks every state against that budget.</li>
+      <li><b>Missing data stays blank.</b> A missing sensor shows two dashes. The firmware never draws a made-up value.</li>
+      <li><b>Safety comes first on screen.</b> A friend's SOS takes the top of every screen with distance, bearing and coordinates.</li>
+    </ul>
+  </article>
+
+  <article data-file="firmware" data-name="Firmware">
+    <header><h2>One state object between the sensors and the glass</h2>
+    <p>Twelve written architecture rules govern the code. The most important one: every sensor writes into a single state object, and every screen reads only that object.</p></header>
+    <div class="sys" role="img" aria-label="Block diagram: the phone app and a friend beacon talk to the goggle's Bluetooth and LoRa radios. GPS, the inertial sensor and compass, LoRa, Bluetooth and the button pad each feed a source. All sources write into one state object. Seven apps read it and draw a 1920 by 400 pixel band for the display.">
+      <ul><li><h3>Outside the goggle</h3></li>
+        <li class="node"><b>Phone app</b><span>Maps, routes, crew alert</span></li>
+        <li class="node"><b>iPhone</b><span>Notifications, music</span></li>
+        <li class="node"><b>Friend beacon</b><span>ESP32, same radio protocol</span></li></ul>
+      <i aria-hidden="true"></i>
+      <ul><li><h3>Hardware on a Pi Zero 2W</h3></li>
+        <li class="node"><b>Bluetooth</b><span>USB</span></li>
+        <li class="node"><b>LoRa, 915 MHz</b><span>SPI</span></li>
+        <li class="node"><b>GPS</b><span>Serial</span></li>
+        <li class="node"><b>Inertial sensor, compass</b><span>I2C</span></li>
+        <li class="node"><b>Five-button pad</b><span>GPIO</span></li></ul>
+      <i aria-hidden="true"></i>
+      <ul><li><h3>Sources</h3></li>
+        <li class="node"><b>One source per sensor</b><span>The hardware driver when the part answers, a null source when it does not.</span></li></ul>
+      <i aria-hidden="true"></i>
+      <ul><li><h3>State</h3></li>
+        <li class="node key"><b>RiderState</b><span>Position, speed, heading, friends, alerts.</span></li></ul>
+      <i aria-hidden="true"></i>
+      <ul><li><h3>What the rider sees</h3></li>
+        <li class="node"><b>Seven apps</b><span>Main, Map, Music, Messages, SOS, Settings, Runs</span></li>
+        <li class="node"><b>Renderer</b><span>Straight to the framebuffer at 28 frames per second</span></li>
+        <li class="node"><b>Micro-OLED</b><span>1920 × 400 band over HDMI</span></li></ul>
+    </div>
+    <div class="stats">
+      <div><b>4,027</b><span>automated firmware checks in 72 suites, none failing</span></div>
+      <div><b>134</b><span>display states rendered off the device, none failing</span></div>
+      <div><b>28 fps</b><span>display loop on a Raspberry Pi Zero 2W</span></div>
+      <div><b>7</b><span>apps on the goggle</span></div>
+    </div>
+    <div class="tablewrap"><table class="data">
+      <thead><tr><th>Area</th><th>What was tested</th><th>Result on the bench</th></tr></thead>
+      <tbody>
+        <tr><td>GPS</td><td class="part">Cold start</td><td>3D fix in 70 seconds</td></tr>
+        <tr><td>GPS</td><td class="part">Fix while driving</td><td>Held at 44 to 77 km/h</td></tr>
+        <tr><td>Heading</td><td class="part">Compass with the inertial sensor</td><td>Tilt-compensated heading</td></tr>
+        <tr><td>LoRa</td><td class="part">Two radios at 915 MHz</td><td>39 of 40 packets received over the air</td></tr>
+        <tr><td>Bluetooth</td><td class="part">Trail maps from the phone</td><td>Maps of 184 and 340 trails sent and drawn</td></tr>
+        <tr><td>Faults</td><td class="part">A sensor that stops answering</td><td>The display keeps running and shows two dashes</td></tr>
+        <tr><td>Radio</td><td class="part">A crew member's SOS</td><td>Reaches every screen</td></tr>
+      </tbody>
+    </table></div>
+  </article>
+
+  <article data-file="research" data-name="Research">
+    <header><h2>Six studies and what each changed</h2>
+    <p>Every major design choice started as a written study with numbers, then went through ten design reviews: seven by engineering discipline and three adversarial.</p></header>
+    <ul class="studies">
+      <li><h3>Antennas and radio range</h3><span class="m">Desk study, June 2026</span>
+        <p class="q">What limits radio range on a head-worn plastic frame?</p>
+        <p>Free space leaves about 69 dB of margin at 1 km, so the body and the antenna decide the range, not the radio.</p>
+        <p class="so"><b>Changed:</b> A plastic frame has no ground plane, so each antenna gets one or needs none.</p></li>
+      <li><h3>Compass near the transmitter</h3><span class="m">Desk study, June 2026</span>
+        <p class="q">How close can the transmitter sit to the compass?</p>
+        <p>A 120 mA transmit burst makes about 4.8 µT at 5 mm, a heading error of 10 to 14 degrees. At 100 mm it makes 0.24 µT.</p>
+        <p class="so"><b>Changed:</b> A 10 cm keep-out, and compass reads paused during transmit.</p></li>
+      <li><h3>Reading against sunlit snow</h3><span class="m">Desk study, July 2026</span>
+        <p class="q">Can a 3,000-nit panel be read against sunlit snow?</p>
+        <p>Against 30,000-nit snow, contrast is 1.67 behind a 15% lens and 1.11 behind a clear one. Text disappears below about 1.2.</p>
+        <p class="so"><b>Changed:</b> Lens tint became part of the optical design.</p></li>
+      <li><h3>One radio protocol</h3><span class="m">Protocol design, June 2026</span>
+        <p class="q">How do nine riders share one channel with no master clock?</p>
+        <p>Each rider owns a 200 ms slot in a 2 second frame timed from GPS. A 24-byte position packet takes about 62 ms on air.</p>
+        <p class="so"><b>Changed:</b> Radios need no sync traffic, and a channel per crew keeps crews apart.</p></li>
+      <li><h3>Picking the right trail</h3><span class="m">Software test, June 2026</span>
+        <p class="q">Will GPS noise make the trail name flicker between nearby runs?</p>
+        <p>On simulated descents of the 25 longest runs at Loveland with 5 m of GPS noise, nearest-trail lookup was right 94.1% of the time with 321 flickers.</p>
+        <p class="so"><b>Changed:</b> A selector with a 4-fix dwell and a heading check scored 99.4% with 4 flickers. The map on this stop runs both on one run.</p></li>
+      <li><h3>Products that came before</h3><span class="m">Market research, June 2026</span>
+        <p class="q">What ended earlier snow wearables and smart eyewear?</p>
+        <p>My notes cover 13 products. In several, owners were left with locked hardware once the company's service ended.</p>
+        <p class="so"><b>Changed:</b> Navigation, friend tracking and SOS work with the phone off and no server.</p></li>
+    </ul>
+    <p>The optics review ran a fit study of 1,440 combinations of optical layout, eye distance, lens, head, foam and helmet. The radio review checked the design against FCC rule 47 CFR 15.247 and wrote a certifiable 500 kHz profile into the code. The power review set a cold-weather budget of 3.66 hours across two swappable packs at −10 °C.</p>
+  </article>
+
+  <article data-file="cost" data-name="Cost">
+    <header><h2>Priced to the part</h2>
+    <p>The prototype has a line-item bill of materials. The retail ceiling was set against what the market charges, and the production cost is modelled at two volumes.</p></header>
+    <div class="stats">
+      <div><b>$745</b><span>prototype parts budget, line by line</span></div>
+      <div><b>$187.28</b><span>paid for the display and driver board, against a $395 budget line</span></div>
+      <div><b>$260–$470</b><span>unit cost at 5,000 units<small>Modelled</small></span></div>
+      <div><b>$600</b><span>retail price ceiling</span></div>
+    </div>
+    <div class="tablewrap"><table class="data">
+      <thead><tr><th>Product</th><th>Price</th><th>What it is</th></tr></thead>
+      <tbody>
+        <tr><td class="part">Rekkie 2026 Magnetic Edition</td><td class="num">$399</td><td>Heads-up display goggle with friend tracking</td></tr>
+        <tr><td class="part">Oakley Meta Vanguard</td><td class="num">$499</td><td>Camera glasses, no display</td></tr>
+        <tr><td class="part">PROVUU XR</td><td class="num">about $558</td><td>Visibility-enhancement goggle, early-backer price</td></tr>
+        <tr class="me"><td class="part">argoggle</td><td class="num">$600 ceiling</td><td>Navigation, friend tracking and SOS with no phone or server needed</td></tr>
+        <tr><td class="part">Ostloong Sirius</td><td class="num">$999 to $1,999</td><td>AR goggle, priced by tier</td></tr>
+      </tbody>
+    </table></div>
+    <p class="m">Competitor prices as researched in May and June 2026.</p>
+    <p>I develop on a GPS module that cost about $10 for two. The $44.95 module rated to −40 °C is kept for the final unit, and the same driver code runs both. About $60 of power parts wait on a measured display power draw, and the lens and beamsplitter wait on a bench optical test that includes 2 hours in a freezer.</p>
+    <p>Certification is budgeted at $60,000 to $150,000 and tooling at $150,000 to $350,000. Both are kept separate from the unit cost.</p>
+  </article>
+
+  <article data-file="app" data-name="App">
+    <header><h2>A phone app that loads the maps and plans the line</h2>
+    <p>Built with Expo, React Native and TypeScript, with SQLite on the phone and Supabase for sync. It pairs over Bluetooth Low Energy, sends offline trail maps to the goggle, plans a route to push to the display, and keeps a log of runs.</p></header>
+    <div class="phones" id="phones" tabindex="0" aria-label="App screens">
+      <figure class="phone"><div class="scr"><img src="app/home.webp" width="780" height="1688" loading="lazy" alt="Home screen with a rotatable goggle render, connection status and the last ride."></div><figcaption><b>Home</b>Connection state in one plain line, with the last ride.</figcaption></figure>
+      <figure class="phone"><div class="scr"><img src="app/maps.webp" width="780" height="1688" loading="lazy" alt="Maps screen with a 3D terrain view of a ski area and its trails."></div><figcaption><b>Maps</b>3D terrain from open elevation data with the trails draped on it.</figcaption></figure>
+      <figure class="phone"><div class="scr"><img src="app/line-lab.webp" width="780" height="1688" loading="lazy" alt="Line Lab screen with a three-waypoint route drawn on a trail map."></div><figcaption><b>Line Lab</b>Draw a route on the trail map, then push it to the goggle.</figcaption></figure>
+      <figure class="phone"><div class="scr"><img src="app/run.webp" width="780" height="1688" loading="lazy" alt="Run detail screen with vertical drop, time, speed and a path map."></div><figcaption><b>Run detail</b>One run with its path, altitude profile and GPX export.</figcaption></figure>
+      <figure class="phone"><div class="scr"><img src="app/crew.webp" width="780" height="1688" loading="lazy" alt="Crew screen listing friends with a regroup ping and a crew alert."></div><figcaption><b>Crew</b>Regroup ping through the app, and a crew alert sent by the goggle's radio.</figcaption></figure>
+    </div>
+    <div class="pager"><button type="button" id="phPrev" aria-label="Previous screen">&lt;</button><button type="button" id="phNext" aria-label="Next screen">&gt;</button></div>
+    <div class="stats">
+      <div><b>1,563</b><span>tests in 98 suites</span></div>
+      <div><b>15 / 15</b><span>end-to-end flows passing</span></div>
+      <div><b>20 s</b><span>stall deadline on every map upload</span></div>
+      <div><b>45 KB</b><span>per 3D terrain map, from public elevation data</span></div>
+    </div>
+  </article>
+
+  <article data-file="about" data-name="About">
+    <header><h2>Metin Gul</h2>
+    <p>I'm a mechanical engineer in Austin, Texas. I work as an Associate Systems Engineer in Operations Engineering at RWE Clean Energy, where I investigate failures across more than 3,000 wind turbines at 35+ sites on GE, Vestas and Siemens Gamesa platforms. The work runs on SCADA data, maintenance records, OEM documentation and evidence from the field.</p>
+    <p>Before RWE I designed temporary access systems at PERI, including a cantilevered scaffold over a 600-foot drop at the Glacier Skywalk in Canada. On my own time I design and build hardware. argoggle is the main project, and I run an Etsy shop of 3D-printed products with more than 4,000 sales.</p></header>
+    <dl class="facts">
+      <dt>Based in</dt><dd>Austin, Texas</dd>
+      <dt>Education</dt><dd>B.S. Mechanical Engineering, The University of Texas at Austin, May 2024</dd>
+      <dt>Languages</dt><dd>English and Turkish, fluent. Spanish, basic.</dd>
+    </dl>
+    <p class="credit">The mountain behind this site is the Loveland ski area in Colorado, built and lit in Blender from public elevation data. The goggle on it is a concept model built in code. Elevation comes from Mapzen terrain tiles on AWS Open Data (USGS 3DEP). Trails and lifts are © OpenStreetMap contributors (ODbL).</p>
+  </article>
+
+  <article data-file="experience" data-name="Experience">
+    <header><h2>Where I've worked</h2></header>
+    <ol class="jobs">
+      <li><h3>Associate Systems Engineer, Operations Engineering</h3><span class="when">July 2025 to now</span><span class="org">RWE Clean Energy, Austin, Texas</span>
+        <ul>
+          <li>Designed and field-validated a fail-safe 24 V yaw-wear monitoring circuit at four Vestas V120 sites, targeting more than $2.8M a year in benefit.</li>
+          <li>Found 15,900 MWh a year of V150 temperature derate losses in SCADA data, supporting an OEM trial with about $340K a year in modelled recovery.</li>
+          <li>Led a root cause analysis of ultrasonic wind sensor failures across 18 sites and more than 1,400 turbines, with corrective actions targeting about $570K a year.</li>
+          <li>Cut repower scope validation from weeks to days by reconciling SAP records and more than 35,000 technician tasks across 94 turbines.</li>
+          <li>Grew the 3D printing pilot into a multi-site resource for scanning, modelling and prototyping replacement parts in house.</li>
+        </ul></li>
+      <li><h3>Design Engineer</h3><span class="when">Sept 2024 to July 2025</span><span class="org">PERI Industrial USA, Houston, Texas</span>
+        <ul>
+          <li>Designed a custom cantilevered scaffold over a 600-foot drop at the Glacier Skywalk in Canada: load calculations, component selection and a 3D AutoCAD model, for a system erected in 2 days.</li>
+          <li>Engineered temporary access and support systems for industrial construction, including work on an $8.5B Gulf Coast development.</li>
+        </ul></li>
+      <li><h3>Reliability Engineering Intern</h3><span class="when">Oct 2023 to June 2024</span><span class="org">RWE Clean Energy, Austin, Texas</span>
+        <ul>
+          <li>Designed 3D-printed replacement parts for wind turbines through measurement, CAD, prototypes and fit tests with site teams, with a deployment concept projecting about $320K in savings across 60 turbines.</li>
+        </ul></li>
+      <li><h3>3D-printed product shop</h3><span class="when">Own business</span><span class="org">Etsy storefront</span>
+        <ul><li>Designed, printed and sold products through my own Etsy shop: $50K in revenue and more than 4,000 sales.</li></ul></li>
+      <li><h3>B.S. Mechanical Engineering</h3><span class="when">May 2024</span><span class="org">The University of Texas at Austin</span></li>
+    </ol>
+  </article>
+
+  <article data-file="toolkit" data-name="Toolkit">
+    <header><h2>What I build with</h2></header>
+    <dl class="facts">
+      <dt>Reliability</dt><dd>Root cause analysis, condition monitoring, turbine controls, yaw and pitch systems, mechanical and electrical systems</dd>
+      <dt>Data</dt><dd>SCADA, SAP S/4HANA, Databricks, Microsoft Fabric, Python</dd>
+      <dt>Design</dt><dd>SolidWorks, AutoCAD, Blender, 3D printing on Bambu Lab printers, 3D scanning</dd>
+      <dt>Software</dt><dd>Python, MicroPython, TypeScript, React Native and Expo, SQLite, Supabase, three.js</dd>
+      <dt>Hardware</dt><dd>Raspberry Pi, ESP32, LoRa, GPS, Bluetooth LE, I2C, SPI and UART</dd>
+      <dt>Certifications</dt><dd>Six Sigma Green Belt, GWO Basic Safety Training, First Aid and CPR, lockout/tagout, NFPA 70E arc flash awareness</dd>
+      <dt>Wind training</dt><dd>Danish Wind Power Academy courses on component and platform theory with live turbine fault troubleshooting. RWE Electrical I to III and Hydraulics I to III.</dd>
+    </dl>
+  </article>
+
+  <article data-file="contact" data-name="Contact">
+    <header><h2>Get in touch</h2><p>Email reaches me fastest.</p></header>
+    <dl class="facts">
+      <dt>Email</dt><dd><a href="mailto:gulmetin443@gmail.com">gulmetin443@gmail.com</a><button type="button" class="copy" data-copy="gulmetin443@gmail.com">Copy</button></dd>
+      <dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/metingul434/" target="_blank" rel="noopener">linkedin.com/in/metingul434</a></dd>
+      <dt>Based in</dt><dd>Austin, Texas</dd>
+    </dl>
+  </article>
+</div></div>
+
+<div id="track" aria-hidden="true"><div id="s0"></div><div id="s1"></div><div id="s2"></div><div id="s3"></div><div id="s4"></div><div id="s5"></div><div id="s6"></div><div id="s7"></div></div>
+
+<script>
+// Interface layer: works on its own; the 3D world (assets/world.js) reads the same scroll position.
+(function () {
+  var doc = document.documentElement; doc.classList.add('js');
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var panels = [].slice.call(document.querySelectorAll('.panel')), N = panels.length;
+  var ticks = document.getElementById('ticks'), count = document.getElementById('count');
+  panels.forEach(function (p, i) { var a = document.createElement('a'); a.href = '#s' + i; a.setAttribute('aria-label', p.dataset.title); ticks.appendChild(a); });
+  var tickEls = [].slice.call(ticks.children), cur = -1;
+  var sheet = document.getElementById('sheet'), sheetIn = document.getElementById('sheetIn'), arts = [].slice.call(sheet.querySelectorAll('article')), lastFocus = null;
+  var links = [].slice.call(document.querySelectorAll('#links button')), shapeNow = 'goggle', lastUser = 0, lastPT = 'mouse';
+  var order = ['goggle', 'mg', 'turbine', 'chip', 'ping'];
+
+  function setStop(i) {
+    if (i === cur) return; cur = i;
+    panels.forEach(function (p, k) { p.classList.toggle('on', k === i); });
+    tickEls.forEach(function (t, k) { t.classList.toggle('on', k === i); });
+    count.textContent = panels[i].dataset.title;
+    doc.dataset.scene = i === 0 ? '0' : i === N - 1 ? '2' : '1';
+    if (i === N - 1) lastUser = performance.now() - 3000;
+    blip(520 + i * 40);
+  }
+  function onScroll() {
+    var p = scrollY / Math.max(1, innerHeight), i = Math.max(0, Math.min(N - 1, Math.round(p)));
+    // a panel shows only near its stop, so text never rides over a scene change
+    if (Math.abs(p - i) < 0.34) setStop(i); else if (cur >= 0) { panels[cur].classList.remove('on'); cur = -2; }
+  }
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
+
+  // detail sheets
+  function open(name) {
+    var found = false; arts.forEach(function (a) { var on = a.dataset.file === name; a.classList.toggle('on', on); if (on) { found = true; document.getElementById('sheetName').textContent = a.dataset.name; } });
+    if (!found) return; lastFocus = document.activeElement; sheet.classList.add('on'); sheetIn.scrollTop = 0; doc.style.overflow = 'hidden'; document.getElementById('sheetClose').focus(); blip(760);
+  }
+  function close() { if (!sheet.classList.contains('on')) return; sheet.classList.remove('on'); doc.style.overflow = ''; if (lastFocus) lastFocus.focus(); blip(380); }
+  function copy(btn) {
+    var label = btn.dataset.label || (btn.dataset.label = btn.textContent), fail = function () { btn.textContent = 'Select the address to copy it'; };
+    try { navigator.clipboard.writeText(btn.dataset.copy).then(function () { btn.textContent = 'Copied'; }, fail); } catch (e) { fail(); }
+    setTimeout(function () { btn.textContent = label; }, 2400);
+  }
+  document.addEventListener('pointerdown', function (e) { lastPT = e.pointerType || 'mouse'; }, true);
+  document.addEventListener('click', function (e) {
+    var cp = e.target.closest('[data-copy]'); if (cp) { copy(cp); return; }
+    var b = e.target.closest('[data-open]');
+    if (b) {
+      // on a touch screen the first tap on a contact link shows its shape, the second opens it
+      if (b.closest('#links') && lastPT === 'touch' && e.detail !== 0 && b.dataset.shape !== shapeNow) { lastUser = performance.now(); setShape(b.dataset.shape); return; }
+      open(b.dataset.open);
+    } else if (e.target === sheet) close();
+  });
+  document.getElementById('sheetClose').addEventListener('click', close);
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+  // the contact links drive the snow shapes in the last scene; with no one pointing at them, the shapes cycle on their own
+  function setShape(name) { shapeNow = name; links.forEach(function (x) { x.classList.toggle('on', x.dataset.shape === name); }); dispatchEvent(new CustomEvent('shape', { detail: name })); }
+  links.forEach(function (b) {
+    b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'touch') return; lastUser = performance.now(); setShape(b.dataset.shape); });
+    b.addEventListener('focus', function () { if (lastPT === 'touch') return; lastUser = performance.now(); setShape(b.dataset.shape); });
+  });
+  setInterval(function () {
+    if (reduced || cur !== N - 1 || sheet.classList.contains('on') || document.hidden) return;
+    if (performance.now() - lastUser < 7000) return;
+    setShape(order[(order.indexOf(shapeNow) + 1) % order.length]);
+  }, 5200);
+
+  // display states
+  var HUD = {
+    'stopped': ['Main screen: speed, the next waypoint, a compass strip with each friend\'s bearing and distance, and a trail minimap.', 'Goggle display: speed 11 mph, next waypoint Rainbow 147 m ahead, a compass strip with two friends, and a trail minimap.'],
+    'moving': ['Moving: one navigation cue, one safety alert and speed. Everything else waits for a stop or a lift ride.', 'Goggle display while moving: speed 25 mph and one cue, cut left, 121 m.'],
+    'map': ['Map: a north-up trail map with lifts, friends and a cone that shows where the rider is looking.', 'Goggle display map view with trails, lifts, two friends and the next waypoint.'],
+    'friend-sos': ['A friend\'s radio SOS takes the top of every screen with distance, bearing and coordinates.', 'Goggle display with a red banner: SOS from Alex, 372 m north-east, with coordinates.'],
+    'sos': ['The rider\'s own SOS shows who has heard it, the position sent and how to cancel.', 'Goggle display: SOS active, heard by a crew goggle, with GPS position and how to cancel.']
+  };
+  var img = document.getElementById('hudImg'), cap = document.getElementById('hudCap'), frame = document.getElementById('hudFrame'), hudBar = document.getElementById('hudBar'), see = document.getElementById('seeBtn');
+  var states = [].slice.call(hudBar.querySelectorAll('[data-s]'));
+  function setHud(b) { states.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); var d = HUD[b.dataset.s]; img.src = 'hud/' + b.dataset.s + '.png'; img.alt = d[1]; cap.textContent = d[0]; blip(640); }
+  states.forEach(function (b) { b.addEventListener('click', function () { setHud(b); }); });
+  hudBar.addEventListener('keydown', function (e) { var i = states.indexOf(document.activeElement); if (i < 0) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var n = states[(i + (e.key === 'ArrowRight' ? 1 : states.length - 1)) % states.length]; n.focus(); setHud(n); e.preventDefault(); } });
+  see.addEventListener('click', function () { var on = see.getAttribute('aria-pressed') !== 'true'; see.setAttribute('aria-pressed', on ? 'true' : 'false'); frame.classList.toggle('see', on); });
+  var ph = document.getElementById('phones');
+  function page(d) { var w = ph.querySelector('.phone').getBoundingClientRect().width + 20; ph.scrollTo({ left: ph.scrollLeft + d * w, behavior: 'smooth' }); }
+  document.getElementById('phPrev').addEventListener('click', function () { page(-1); });
+  document.getElementById('phNext').addEventListener('click', function () { page(1); });
+  ph.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { page(1); e.preventDefault(); } if (e.key === 'ArrowLeft') { page(-1); e.preventDefault(); } });
+
+  setTimeout(function () { if (!doc.classList.contains('gl-ready')) doc.classList.add('no-gl'); }, 20000);
+
+  // sound: wind and interface ticks, synthesised, off until asked for
+  var ac = null, wind = null, soundOn = false, sBtn = document.getElementById('sound');
+  function blip(f) { if (!soundOn || !ac) return; try { var o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.05, ac.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.16); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.18); } catch (e) {} }
+  sBtn.addEventListener('click', function () {
+    try {
+      if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); var len = ac.sampleRate * 3, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0), last = 0;
+        for (var i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.2; }
+        var src = ac.createBufferSource(); src.buffer = buf; src.loop = true; var f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = 0.6; wind = ac.createGain(); wind.gain.value = 0;
+        var lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 0.13; lg.gain.value = 180; lfo.connect(lg); lg.connect(f.frequency); lfo.start();
+        src.connect(f); f.connect(wind); wind.connect(ac.destination); src.start(); }
+      soundOn = !soundOn; if (soundOn) ac.resume(); wind.gain.linearRampToValueAtTime(soundOn ? 0.5 : 0, ac.currentTime + 0.6);
+      sBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); sBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; blip(660);
+    } catch (e) {}
+  });
+})();
+</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="assets/world.js"></script>
+</body>
+</html>
