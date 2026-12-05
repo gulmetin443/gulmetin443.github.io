@@ -51,6 +51,7 @@ html.dragging #gl{cursor:grabbing}
 #track{position:relative;z-index:0;pointer-events:none}
 #track div{height:100vh;height:100svh;scroll-snap-align:start}
 html.js{scroll-snap-type:y proximity}
+html.js.smooth{scroll-snap-type:none}   /* the smooth wheel below does its own settling */
 #loader{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--fog) url(assets/poster.jpg) 50% 50%/cover no-repeat;transition:opacity .9s ease,visibility .9s}
 html.gl-ready #loader,html.no-gl #loader{opacity:0;visibility:hidden}
 #loadBox{display:grid;gap:10px;justify-items:center;color:#e8ecf4;font:500 14px/1 var(--body);text-shadow:0 1px 14px rgba(0,0,0,.5)}
@@ -176,6 +177,23 @@ html.gl-ready #loader,html.no-gl #loader{opacity:0;visibility:hidden}
   .bar{grid-template-columns:minmax(0,7.6rem) minmax(0,1fr) 5.2rem;font-size:12px}.btn{padding:11px 16px}
   .mini{font-size:12.5px}.mini th,.mini td{padding:5px 0}.mini th{width:44%;padding-right:10px}.bars{gap:6px;padding-top:8px}.fig b{font-size:2.2rem}
 }
+/* wide screens: type grows with the screen (17 px base on a laptop, 21 px on a large monitor) and the column moves in from the
+   edge, but its right edge stops at 45% of the width; the subject's zone starts at 47%, so text and goggle never meet */
+@media (min-width:900px){
+  .panel{--fs:clamp(17px,calc(.62vw + .62vh + 3px),23px);--pl:max(var(--gut),6vw);left:var(--pl);width:max(calc(var(--fs) * 19),min(calc(var(--fs) * 36),calc(45vw - var(--pl)),calc(var(--room,100vw) - var(--pl) - var(--fs) * 1.5)));gap:calc(var(--fs) * 1.1);font-size:var(--fs)}
+  .panel h1,.panel h2{font-size:calc(var(--fs) * 3.2)}
+  .panel h1{font-size:calc(var(--fs) * 5.4)}
+  .panel p{font-size:calc(var(--fs) * 1.06);max-width:46ch}.panel p.lede{font-size:calc(var(--fs) * 1.17)}
+  .panel p.m{font-size:calc(var(--fs) * .76)}
+  .kv div{grid-template-columns:minmax(0,calc(var(--fs) * 8.8)) minmax(0,1fr)}.kv dt{font-size:calc(var(--fs) * 1.25)}.kv dd{font-size:calc(var(--fs) * .86)}.kv dd small{font-size:calc(var(--fs) * .7)}
+  .fig b{font-size:calc(var(--fs) * 3.3)}.fig span{font-size:calc(var(--fs) * .86)}
+  .flow{max-width:calc(var(--fs) * 26)}.flow text{font-size:calc(var(--fs) * .7)}
+  .mini{font-size:calc(var(--fs) * .84)}
+  .bar{grid-template-columns:minmax(0,calc(var(--fs) * 9.8)) minmax(0,1fr) calc(var(--fs) * 5.8);font-size:calc(var(--fs) * .8)}.bar b{font-size:calc(var(--fs) * .76)}
+  .direct{font-size:calc(var(--fs) * 1.08)}.btn{font-size:calc(var(--fs) * .84);padding:.95em 1.35em}
+  .links button{font-size:calc(var(--fs) * 2.15)}
+}
+@media (min-width:900px) and (max-height:780px){.panel{gap:calc(var(--fs) * .8)}.mini th,.mini td{padding:5px 0}.kv div{padding:7px 0}}
 </style>
 <main>
 <section class="panel" data-stop="0" data-title="Start" id="p0">
@@ -627,6 +645,40 @@ table.data .num{text-align:right;font-variant-numeric:tabular-nums;white-space:n
     if (Math.abs(p - i) < 0.34) setStop(i); else if (cur >= 0) { panels[cur].classList.remove('on'); cur = -2; }
   }
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
+
+  // smooth wheel for mouse and trackpad: the page glides to where the wheel points, and when a gesture ends close to the
+  // next stop it settles onto it. Touch screens keep their own momentum scrolling; reduced motion keeps the native wheel.
+  (function () {
+    if (reduced || matchMedia('(pointer: coarse)').matches) return;
+    doc.classList.add('smooth');
+    var y = scrollY, target = y, raf = 0, last = 0, set = -1, idle = 0, dir = 0;
+    var maxY = function () { return Math.max(0, document.documentElement.scrollHeight - innerHeight); };
+    function frame(now) {
+      var dt = Math.min(0.05, (now - (last || now)) / 1000) || 0.016; last = now;
+      y += (target - y) * (1 - Math.exp(-dt * 7));
+      if (Math.abs(target - y) < 0.5) y = target;
+      set = Math.round(y); window.scrollTo(0, set);
+      raf = y === target ? 0 : requestAnimationFrame(frame); if (!raf) last = 0;
+    }
+    function go(t) { target = Math.max(0, Math.min(maxY(), t)); if (!raf) raf = requestAnimationFrame(frame); }
+    function settle() { var H = innerHeight, p = target / H, next = dir > 0 ? Math.ceil(p - 0.001) : Math.floor(p + 0.001);
+      if (Math.abs(next - p) < 0.3) go(next * H); }
+    // a native scroll (keyboard, scroll bar, find in page) moves the start point
+    addEventListener('scroll', function () { if (Math.abs(scrollY - set) > 2) { if (raf) cancelAnimationFrame(raf); raf = 0; last = 0; y = target = set = scrollY; } }, { passive: true });
+    addEventListener('wheel', function (e) {
+      if (e.ctrlKey || sheet.classList.contains('on')) return;
+      for (var el = e.target; el && el !== document.body; el = el.parentElement) {          // let inner scrollers have their own wheel
+        if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return;
+        if (el.scrollWidth > el.clientWidth + 1 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && /auto|scroll/.test(getComputedStyle(el).overflowX)) return;
+      }
+      var d = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1);
+      if (!d) return; e.preventDefault(); dir = d > 0 ? 1 : -1;
+      go((raf ? target : scrollY) + d); clearTimeout(idle); idle = setTimeout(settle, 200);
+    }, { passive: false });
+    // the stop marks and in-page links glide too
+    document.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#s"]'); if (!a) return; var t = document.getElementById(a.getAttribute('href').slice(1));
+      if (!t) return; e.preventDefault(); dir = 0; go(t.offsetTop); history.replaceState(null, '', a.getAttribute('href')); });
+  })();
 
   // detail sheets
   function open(name) {

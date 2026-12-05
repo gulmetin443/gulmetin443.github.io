@@ -25,10 +25,10 @@ const SMALL = Math.min(innerWidth, innerHeight) < 700;
 const canvas = document.getElementById('gl');
 const zoneEl = document.getElementById('zone');
 const STOPS = document.querySelectorAll('.panel').length;      // 0 intro, 1..6 work, 7 contact
-// The film: frames rendered in Blender Cycles along this page's own camera path (blender/film). Phones get the 1024 px set.
-// ?nofilm shows the all-real-time version.
+// The film: frames rendered in Blender Cycles along this page's own camera path (blender/film), kept for reuse.
+// Off by default (stepping through frames feels rough next to the live scene); ?film turns it on. Phones get the 1024 px set.
 const FILM_SET = Math.min(innerWidth, innerHeight) < 700 || innerWidth < 900 ? 'm' : 'd';
-const filmP = new URLSearchParams(location.search).has('nofilm') ? Promise.resolve(null) : fetch('assets/film.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const filmP = new URLSearchParams(location.search).has('film') ? fetch('assets/film.json').then((r) => (r.ok ? r.json() : null)).catch(() => null) : Promise.resolve(null);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -404,6 +404,10 @@ async function boot() {
     renderer.setPixelRatio(PR); renderer.setSize(W, H, false); composer.setPixelRatio(PR); composer.setSize(W, H);
     camera.aspect = W / H; fx.uniforms.uRes.value.set(W, H); fx.uniforms.uScrim.value.x = W >= 900 ? 1 : 0;
     const r = zoneEl.getBoundingClientRect(); zone.cx = r.left + r.width / 2; zone.cy = r.top + r.height / 2; zone.r = Math.min(r.width, r.height) / 2; zone.w = r.width; zone.h = r.height;
+    // How far left of the zone centre each stop's model reaches, in zone radii (measured from the projected vertices, which
+    // scale with zone.r at every screen size; stop 4 is the trail map, stop 7 the snow shape). Each text panel ends before it.
+    { const REACH = [0.81, 1.61, 1.0, 0.92, 1.3, 1.34, 1.37, 0.8]; document.querySelectorAll('.panel').forEach((el, i) => {
+      el.style.setProperty('--room', Math.round(zone.cx - ((REACH[i] ?? 1) + 0.07) * zone.r) + 'px'); }); }
     const a = Math.min(r.width / 2, r.height / 2 * 1.75), b = Math.min(r.height / 2, a / 1.45); fx.uniforms.uZone.value.set(zone.cx / W, 1 - zone.cy / H, a / W, b / H);
     snowMat.uniforms.uPx.value = 26 * PR * (H / 900); pMat.uniforms.uPx.value = 24 * PR * (H / 900);
     for (const m of lineMats) m.resolution.set(W, H); if (signal.mat) signal.mat.resolution.set(W, H);
